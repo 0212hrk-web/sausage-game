@@ -449,8 +449,11 @@ function flickVelocity(){
   var dx = (drag.x - drag.sx) / scale, dy = (drag.y - drag.sy) / scale;
   var len = Math.hypot(dx, dy);
   if (len < 26) return null;
-  var cap = 200, k = Math.min(len, cap) / len;
-  return { vx: dx*k*4.6, vy: dy*k*4.6, power: Math.min(len,cap)/cap };
+  /* 引っぱる大きさで飛距離が変わる：小さいフリックはそっと、大きいフリックはぐんと強く */
+  var cap = 230, cl = Math.min(len, cap);
+  var speed = cl * 3.6 + 650 * Math.pow(cl / cap, 2.2);
+  var ux = dx / len, uy = dy / len;
+  return { vx: ux * speed, vy: uy * speed, power: cl / cap };
 }
 function doFlick(v){
   if (mode !== "play") return;
