@@ -300,15 +300,15 @@ function addJiggle(impulse, bendImpulse){
 }
 function stepJiggle(dt){
   if (!player) return;
-  var k = 190, c = 6.5;               /* 約2.2Hzで数回ぶるんと揺れて収まる */
+  var k = 92, c = 3.0;                /* ゆっくり大きく、長くぶるんぶるんと揺れる柔らかさ */
   player.jiggleVel += (-k * player.jiggle - c * player.jiggleVel) * dt;
   player.jiggle += player.jiggleVel * dt;
-  var kb = 150, cb = 5.5;
+  var kb = 74, cb = 2.6;
   player.bendVel += (-kb * player.bend - cb * player.bendVel) * dt;
   player.bend += player.bendVel * dt;
-  player.jiggle = Math.max(-0.6, Math.min(0.7, player.jiggle));
-  player.bend = Math.max(-1, Math.min(1, player.bend));
-  player.ripple += dt * (10 + Math.abs(player.jiggleVel) * 2.2); /* 体を伝わる波 */
+  player.jiggle = Math.max(-0.78, Math.min(0.88, player.jiggle));
+  player.bend = Math.max(-1.35, Math.min(1.35, player.bend));
+  player.ripple += dt * (7 + Math.abs(player.jiggleVel) * 1.7); /* 体をゆっくり伝わる波 */
   player.squash = player.jiggle;
 }
 
@@ -358,7 +358,7 @@ function stepPhysics(dt){
     var vn = player.vx*nx2 + player.vy*ny2;
     if (p.type === "bounce" && ny2 < -0.55 && player.vy > 60){
       player.vy = -1020; player.vx *= 1.04; player.airAction = true;
-      addJiggle(-8.5, player.vx >= 0 ? 3.5 : -3.5); player.angVel = player.vx >= 0 ? 7 : -7;
+      addJiggle(-7.5, player.vx >= 0 ? 5 : -5); player.angVel = player.vx >= 0 ? 7 : -7;
       seBounce(); burst(player.x, player.y+R, 10, "#ff5a4e");
       continue;
     }
@@ -388,8 +388,8 @@ function stepPhysics(dt){
     player.airAction = true; player.coyote = 0.12;
     if (!wasGrounded && prevVy > 170){
       /* 落下の勢いぶん、つぶれてからぶるんぶるんと戻る */
-      addJiggle(Math.min(10, 2.2 + prevVy/105),
-                Math.max(-5, Math.min(5, player.vx/130)) + (player.angVel > 0 ? 1.6 : -1.6));
+      addJiggle(Math.min(9.5, 2.6 + prevVy/92),
+                Math.max(-6.5, Math.min(6.5, player.vx/105)) + (player.angVel > 0 ? 2.4 : -2.4));
       seLand();
       burst(player.x, player.y+R-4, 7, "#ffffff");
     }
@@ -398,7 +398,8 @@ function stepPhysics(dt){
     if (Math.abs(player.vx) <= fr && Math.abs(player.vy) < 40) player.vx = 0;
     else player.vx -= Math.sign(player.vx) * fr * (Math.abs(player.vy) > 60 ? 0.25 : 1);
     player.angVel += ((player.vx / R) - player.angVel) * Math.min(1, dt*14);
-    if (Math.abs(player.vx) > 260) player.jiggleVel += Math.sin(time*26) * dt * 5.5; /* 転がりの小刻みな揺れ */
+    if (Math.abs(player.vx) > 180) player.jiggleVel += Math.sin(time*19) * dt * 10; /* 転がるたびにぷるぷる */
+    if (Math.abs(player.vx) > 180) player.bendVel += Math.sin(time*15 + 1.2) * dt * 6;
   } else {
     player.coyote = Math.max(0, player.coyote - dt);
     player.vx *= Math.pow(0.995, dt*60);
@@ -432,12 +433,12 @@ function doTapJump(){
   if (mode !== "play") return;
   if (player.grounded || player.coyote > 0){
     player.vy = -640; player.grounded = false; player.coyote = 0;
-    addJiggle(-6.5, player.vx >= 0 ? 2.5 : -2.5); player.angVel = player.vx >= 0 ? 5.5 : -5.5;
+    addJiggle(-5.8, player.vx >= 0 ? 3.6 : -3.6); player.angVel = player.vx >= 0 ? 5.5 : -5.5;
     seJump(); burst(player.x, player.y+R, 6, "#fff3df");
   } else if (player.airAction){
     player.airAction = false;
     player.vy = -470; player.vx += (player.vx >= 0 ? 60 : -60);
-    addJiggle(-7.5, player.vx >= 0 ? 4 : -4);
+    addJiggle(-6.8, player.vx >= 0 ? 5.5 : -5.5);
     player.angVel = player.vx >= 0 ? 11 : -11; /* 空中反転 */
     seAir(); burst(player.x, player.y+R, 8, "#ffd23c");
   }
@@ -459,7 +460,7 @@ function doFlick(v){
   }
   player.vx = v.vx; player.vy = v.vy;
   player.grounded = false; player.coyote = 0;
-  addJiggle(-5 - v.power*4.5, (v.vx >= 0 ? 1 : -1) * (2 + v.power*3.5));
+  addJiggle(-4.5 - v.power*4, (v.vx >= 0 ? 1 : -1) * (3 + v.power*5));
   player.angVel = (v.vx >= 0 ? 1 : -1) * (5 + v.power*8);
   seFlick(v.power); burst(player.x, player.y, 8, "#ffb03c");
   updateAirDot();
@@ -703,19 +704,19 @@ function drawSausage(){
   if (p.grounded){
     ctx.fillStyle = "rgba(60,25,10,.22)";
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y + R + 5, 46 + Math.max(0, jig) * 26, 8, 0, 0, 7);
+    ctx.ellipse(p.x, p.y + R + 5, 46 + Math.max(0, jig) * 38, 8, 0, 0, 7);
     ctx.fill();
   }
   ctx.save();
   /* つぶれたぶん中心を下げて、接地位置が浮かないようにする */
-  ctx.translate(p.x, p.y + jig * 11);
+  ctx.translate(p.x, p.y + jig * 15);
   ctx.rotate(p.angle);
   var speed = Math.hypot(p.vx, p.vy);
-  var airStretch = p.grounded ? 0 : Math.min(0.16, speed / 5200);
+  var airStretch = p.grounded ? 0 : Math.min(0.24, speed / 3600);
   var L = 57;                       /* 半分の長さ */
   var baseH = L * 2 * 0.555;        /* 写真の縦横比 */
-  var wScale = 1 + jig * 0.34 + airStretch;      /* つぶれると横に広がる */
-  var hScale = 1 - jig * 0.58 - airStretch * 0.6; /* つぶれると縦に縮む */
+  var wScale = 1 + jig * 0.52 + airStretch;      /* つぶれると横にぐにゃっと広がる */
+  var hScale = Math.max(0.34, 1 - jig * 0.80 - airStretch * 0.7); /* つぶれると縦にぺちゃんこ */
   if (SAUSAGE_IMG.complete && SAUSAGE_IMG.naturalWidth){
     /* 体を細い帯に分けて描き、波としなりで「ぶるん」と伝わる変形にする */
     var N = 36, iw = SAUSAGE_IMG.naturalWidth, ih = SAUSAGE_IMG.naturalHeight;
@@ -723,10 +724,10 @@ function drawSausage(){
       var u = i / (N - 1);                       /* 0=左端 1=右端 */
       var env = Math.sin(u * Math.PI);           /* 中央ほど大きく動く */
       var wave = Math.sin(u * Math.PI * 2 - p.ripple);
-      var sliceH = baseH * hScale * (1 + jig * 0.20 * wave * env);
+      var sliceH = baseH * hScale * (1 + jig * 0.34 * wave * env);
       var dx = (-L + u * L * 2) * wScale;
-      var dy = bend * 15 * env                       /* しなり */
-             + jig * 6.5 * Math.sin(u * Math.PI * 2 - p.ripple + 1.3) * env; /* 伝わる波 */
+      var dy = bend * 24 * env                       /* 大きくしなる */
+             + jig * 11 * Math.sin(u * Math.PI * 2 - p.ripple + 1.3) * env; /* 伝わる波 */
       ctx.drawImage(SAUSAGE_IMG,
         u * iw, 0, iw / N + 1.5, ih,
         dx - (L * 2 * wScale / N) / 2, dy - sliceH / 2,
@@ -805,7 +806,7 @@ function loop(now){
     });
     stepJiggle(dt);
     if (mode === "menu"){
-      if (Math.sin(time*2.4) > 0.985 && Math.abs(player.jiggleVel) < 0.4) addJiggle(2.6, 1.2); /* 待機中もぷるん */
+      if (Math.sin(time*2.4) > 0.985 && Math.abs(player.jiggleVel) < 0.4) addJiggle(3.4, 2); /* 待機中もぷるん */
       player.angle = Math.sin(time*1.6)*0.16;
       player.y = STAGES[stageIdx].start[1] + Math.abs(Math.sin(time*2.4))*-7;
     }
